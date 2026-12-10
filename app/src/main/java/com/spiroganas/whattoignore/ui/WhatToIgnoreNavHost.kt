@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -152,6 +153,7 @@ private fun SettingsRoute(
     navController: NavHostController,
 ) {
     val context = LocalContext.current
+    val sourceUrl = stringResource(R.string.about_source_url)
     val viewModel: SettingsViewModel =
         viewModel(
             factory =
@@ -202,7 +204,7 @@ private fun SettingsRoute(
                 onOpenSource = {
                     try {
                         context.startActivity(
-                            Intent(Intent.ACTION_VIEW, context.getString(R.string.about_source_url).toUri()),
+                            Intent(Intent.ACTION_VIEW, sourceUrl.toUri()),
                         )
                     } catch (ignored: ActivityNotFoundException) {
                         // No browser installed; nothing to open.
