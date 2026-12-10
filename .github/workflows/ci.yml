@@ -8,7 +8,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Queue instead of cancelling so a slow emulator run always reports its result.
+  cancel-in-progress: false
 
 permissions:
   contents: read
