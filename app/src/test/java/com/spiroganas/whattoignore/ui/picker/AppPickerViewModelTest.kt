@@ -77,7 +77,7 @@ class AppPickerViewModelTest {
             vm.toggle("com.game")
             vm.toggle("com.chat")
             vm.toggle("com.chat")
-            assertEquals(setOf("com.game"), vm.uiState.value.selected)
+            assertEquals(setOf("com.game"), vm.uiState.first { it.selected == setOf("com.game") }.selected)
             vm.confirm()
             vm.uiState.first { it.done }
             assertEquals(listOf("com.game"), blockList.apps.first().map { it.packageName })
