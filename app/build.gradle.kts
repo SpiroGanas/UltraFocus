@@ -73,7 +73,7 @@ room {
 }
 
 ktlint {
-    version.set(libs.versions.ktlint)
+    version.set(libs.versions.ktlint.cli)
 }
 
 detekt {
