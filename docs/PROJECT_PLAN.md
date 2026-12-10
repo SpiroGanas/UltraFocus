@@ -518,8 +518,12 @@ delayed loosening, countdowns, notifications, settings.
   installed launcher and the default dialer. Browsers and launchers are
   re-detected on package added/removed/changed/replaced broadcasts.
 - **Redirect, then cover — decision.** Sites use `GLOBAL_ACTION_BACK`, then the
-  block page 150 ms later; apps and unsupported browsers use
-  `GLOBAL_ACTION_HOME`, then the block page. The `ACTION_VIEW about:blank`
+  block page 150 ms later. Apps and unsupported browsers are covered by the
+  block page directly, whose only way out is the home screen:
+  `GLOBAL_ACTION_HOME` first was tried, but on the CI emulator the home screen
+  ended up in front instead of the block page, most likely because the system
+  handles the global action asynchronously (and `noHistory` then finishes the
+  hidden block page). The `ACTION_VIEW about:blank`
   approach was not adopted: Chromium-based browsers treat internal schemes such
   as `about:` from other apps' intents as untrusted, so it could not be relied
   on across browsers. If going back lands on another page of a blocked site,

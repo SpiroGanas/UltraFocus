@@ -55,11 +55,11 @@ class BlockingEngineTest {
     ) = FakeWindow(CHROME, byId = UrlBarReading(text, focused))
 
     @Test
-    fun `listed app is sent home`() {
+    fun `listed app is covered by the block page`() {
         val command = blocked(check(FakeWindow("com.game")))
         assertEquals("com.game", command.packageName)
         assertEquals(BlockReason.LISTED_APP, command.block.reason)
-        assertEquals(ExitAction.GO_HOME, command.exit)
+        assertEquals(ExitAction.COVER, command.exit)
     }
 
     @Test
@@ -77,7 +77,7 @@ class BlockingEngineTest {
     fun `unsupported browser is blocked while the setting is on`() {
         val command = blocked(check(FakeWindow(ODD_BROWSER)))
         assertEquals(BlockReason.UNSUPPORTED_BROWSER, command.block.reason)
-        assertEquals(ExitAction.GO_HOME, command.exit)
+        assertEquals(ExitAction.COVER, command.exit)
         snapshot = snapshot.copy(blockUnsupportedBrowsers = DelayedToggle.OFF)
         assertEquals(CheckOutcome.Clear, check(FakeWindow(ODD_BROWSER), uptime = 5_000L))
     }

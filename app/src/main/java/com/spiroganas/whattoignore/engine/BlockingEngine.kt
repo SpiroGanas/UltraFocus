@@ -2,8 +2,8 @@ package com.spiroganas.whattoignore.engine
 
 import com.spiroganas.whattoignore.core.Clock
 import com.spiroganas.whattoignore.core.RuleSnapshot
+import com.spiroganas.whattoignore.engine.ExitAction.COVER
 import com.spiroganas.whattoignore.engine.ExitAction.GO_BACK
-import com.spiroganas.whattoignore.engine.ExitAction.GO_HOME
 
 /** A visible application window, as the blocking engine sees it. */
 interface VisibleWindow {
@@ -16,10 +16,13 @@ interface VisibleWindow {
     fun urlBarByHeuristic(): UrlBarReading?
 }
 
-/** How to get the user away from what is blocked before the block page covers it. */
+/** How to get the user away from what is blocked. */
 enum class ExitAction {
-    /** Blocked apps and unsupported browsers: go to the home screen. */
-    GO_HOME,
+    /**
+     * Blocked apps and unsupported browsers: the block page covers them at once,
+     * and its only way out is the home screen.
+     */
+    COVER,
 
     /** Blocked sites: go back in the browser, so it is usable again after the block page. */
     GO_BACK,
@@ -88,7 +91,7 @@ class BlockingEngine(
         val packageName = window.packageName
         val category = categorize(packageName)
         val packageDecision = BlockDecider.decideForPackage(rules, now, packageName, category)
-        if (packageDecision is BlockDecision.Block) return BlockCommand(packageName, packageDecision, GO_HOME)
+        if (packageDecision is BlockDecision.Block) return BlockCommand(packageName, packageDecision, COVER)
         if (category != PackageCategory.SUPPORTED_BROWSER) return null
         val adapter = BrowserRegistry.adapterFor(packageName) ?: return null
         val reading =

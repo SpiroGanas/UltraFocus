@@ -147,8 +147,9 @@ class BlockerAccessibilityService : AccessibilityService() {
     private fun block(command: BlockCommand) {
         val page = BlockActivity.intent(this, blockPage(command))
         when (command.exit) {
-            ExitAction.GO_HOME -> {
-                performGlobalAction(GLOBAL_ACTION_HOME)
+            ExitAction.COVER -> {
+                // No global "home" first: the system handles it asynchronously, and a home
+                // screen arriving after the block page would hide (and, with noHistory, finish) it.
                 startActivity(page)
             }
 
