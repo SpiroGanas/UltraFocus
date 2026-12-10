@@ -514,16 +514,17 @@ delayed loosening, countdowns, notifications, settings.
   throttled to one per 200 ms while content changes (window changes are checked
   at once), and a package that was just blocked is not blocked again for 1
   second; a suppressed block is re-checked when that second ends.
-- Ignored packages: this app, the system UI, the framework (`android`), every
-  installed launcher and the default dialer. Browsers and launchers are
-  re-detected on package added/removed/changed/replaced broadcasts.
+- Ignored packages: this app, the system UI, the framework (`android`), the
+  default launcher and the default dialer. Only the default launcher is
+  ignored, because the Settings app also declares a (fallback) home activity.
+  Browsers and the default launcher are re-detected on package
+  added/removed/changed/replaced broadcasts.
 - **Redirect, then cover — decision.** Sites use `GLOBAL_ACTION_BACK`, then the
   block page 150 ms later. Apps and unsupported browsers are covered by the
-  block page directly, whose only way out is the home screen:
-  `GLOBAL_ACTION_HOME` first was tried, but on the CI emulator the home screen
-  ended up in front instead of the block page, most likely because the system
-  handles the global action asynchronously (and `noHistory` then finishes the
-  hidden block page). The `ACTION_VIEW about:blank`
+  block page directly, whose only way out is the home screen. There is no
+  `GLOBAL_ACTION_HOME` first: the system handles it asynchronously, so the home
+  screen could arrive after the block page and hide it (and `noHistory` would
+  then finish the page). The `ACTION_VIEW about:blank`
   approach was not adopted: Chromium-based browsers treat internal schemes such
   as `about:` from other apps' intents as untrusted, so it could not be relied
   on across browsers. If going back lands on another page of a blocked site,

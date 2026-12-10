@@ -103,11 +103,14 @@ class BlockingServiceRule : ExternalResource() {
         assertTrue("Unexpected block page: $context", appeared != true)
     }
 
-    /** The screen's view hierarchy, for failure messages. */
+    /** The packages of the windows on screen, then the start of the view hierarchy, for failure messages. */
     fun hierarchy(): String {
+        val windows =
+            automation().windows.joinToString { "${it.root?.packageName} (type ${it.type}, layer ${it.layer})" }
         val out = ByteArrayOutputStream()
         device.dumpWindowHierarchy(out)
-        return out.toString().take(MAX_DUMP_CHARS)
+        return "Windows: $windows\nService connected: ${BlockerAccessibilityService.isConnected.value}\n" +
+            out.toString().take(MAX_DUMP_CHARS)
     }
 
     companion object {

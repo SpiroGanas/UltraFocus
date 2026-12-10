@@ -17,7 +17,6 @@ import com.spiroganas.whattoignore.AppContainer
 import com.spiroganas.whattoignore.BuildConfig
 import com.spiroganas.whattoignore.WhatToIgnoreApp
 import com.spiroganas.whattoignore.system.AndroidInstalledApps
-import com.spiroganas.whattoignore.system.homeScreenPackages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -112,14 +111,15 @@ class BlockerAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** Browsers and launchers change when apps are installed, updated or removed. */
+    /**
+     * Browsers and the default launcher change when apps are installed, updated or
+     * removed. Only the default launcher is ignored, not every app with a home
+     * activity: the Settings app has one (its fallback home screen).
+     */
     private fun refreshPackages() {
-        val context = applicationContext
         container.appScope.launch(Dispatchers.IO) {
             browserPackages = container.browserDetector.browserPackages()
-            ignoredPackages =
-                container.installedApps.neverBlockable() + context.homeScreenPackages() +
-                AndroidInstalledApps.ANDROID_SYSTEM
+            ignoredPackages = container.installedApps.neverBlockable() + AndroidInstalledApps.ANDROID_SYSTEM
         }
     }
 
