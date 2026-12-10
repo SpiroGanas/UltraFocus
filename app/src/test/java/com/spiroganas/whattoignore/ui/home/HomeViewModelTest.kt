@@ -86,9 +86,9 @@ class HomeViewModelTest {
                 vm.addSite("https://www.reddit.com/r/all")
                 assertEquals(HomeMessage.SiteAdded("reddit.com"), awaitItem())
             }
-            val state = vm.uiState.first { it.sites.isNotEmpty() }
+            // The site row and the closed dialog may arrive in separate emissions; wait for both.
+            val state = vm.uiState.first { it.sites.isNotEmpty() && !it.addDialog.visible }
             assertEquals(listOf(SiteRow("reddit.com", null)), state.sites)
-            assertFalse(state.addDialog.visible)
         }
 
     @Test
