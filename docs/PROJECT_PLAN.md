@@ -1,4 +1,4 @@
-# SpirosWebBlocker — Project Plan
+# WhatToIgnore — Project Plan
 
 An Android app, written in Kotlin, that blocks a user-chosen list of websites
 (and optionally apps). Anything that weakens blocking — removing a website,
@@ -6,7 +6,7 @@ unblocking an app, pausing, loosening a setting — only takes effect **2 hours
 after it is requested**.
 
 - **Effort:** 3 phases, each about 1 month for one experienced Android programmer.
-- **Status:** plan only; no code written yet.
+- **Status:** Phase 1 implemented (see [Phase 1 status](#phase-1-status)); Phases 2 and 3 not started.
 
 ---
 
@@ -18,16 +18,16 @@ with that name and no Google Play listing, but three small collisions:
 app-blocker repository with the same name, and an iOS/macOS goal-tracking app
 called "Ultra Focus".
 
-The owner chose to rename the app and repository to **SpirosWebBlocker**. No
-GitHub repository uses that name. Google Play could not be queried directly
-from the planning environment, so search Play for the name once before the
-store listing is created.
+The owner first renamed the app to *SpirosWebBlocker*, then chose the final
+name **WhatToIgnore** for both the app and the repository. Google Play could
+not be queried directly from the planning environment, so search Play for the
+name once before the store listing is created.
 
 | Item | Value |
 |---|---|
-| App label | `SpirosWebBlocker` |
-| Application ID | `com.spiroganas.webblocker` (permanent once published) |
-| Repository | `SpiroGanas/SpirosWebBlocker` |
+| App label | `WhatToIgnore` |
+| Application ID | `com.spiroganas.whattoignore` (permanent once published) |
+| Repository | `SpiroGanas/WhatToIgnore` |
 | License | MIT (already in the repository) |
 
 ---
@@ -39,7 +39,7 @@ requirements; sections 3–8 expand them into a buildable specification.
 
 | # | Topic | Decision |
 |---|---|---|
-| 1 | Name | SpirosWebBlocker (app and repository) |
+| 1 | Name | WhatToIgnore (app and repository) |
 | 2 | Distribution | Google Play **and** F-Droid |
 | 3 | What is blocked | Listed websites in browsers, plus apps the user picks |
 | 4 | Other VPNs | Users run an always-on VPN, so the app must not use the VPN slot |
@@ -58,13 +58,39 @@ requirements; sections 3–8 expand them into a buildable specification.
 | 17 | Statistics | None recorded |
 | 18 | Pricing | Free, open source, no ads, no analytics, no in-app purchases |
 | 19 | Languages | English at launch; all strings externalised for later translation |
+| 20 | Google Play account | **Personal** developer account; nothing may require an organization account (see 2.1) |
+
+### 2.1 Personal developer account: hard constraints
+
+The app is published from a **personal** Google Play developer account.
+Google requires an [organization account](https://support.google.com/googleplay/android-developer/answer/13634885)
+for apps that provide any of the following, so this project must never do any
+of them, in version 1 or later:
+
+| Organization-only category | What it means for this project |
+|---|---|
+| Apps approved to use the `VpnService` class | **Never use `VpnService`** or declare `android.permission.BIND_VPN_SERVICE`. No local-VPN, DNS-over-VPN or packet-filtering engine, even as an option. Blocking uses the Accessibility Service only (decisions 4 and 5). |
+| Health apps (medical apps, human-subjects research) | List the app in the **Productivity** category, not Health & Fitness or Medical. The store listing, onboarding and in-app text must not claim to diagnose, treat or manage any medical or mental-health condition (for example ADHD or addiction). No health data is collected. |
+| Financial products and services | None: no payments, banking, trading or crypto features (decision 18: no in-app purchases). |
+| Government apps | None: the app is not built by or for a government agency. |
+
+Before any feature that could touch one of these categories is added, check
+the current Google policy again; if it would need an organization account, it
+is out of scope. CI enforces the `VpnService` rule: the build fails if the
+release APK declares a VPN service or the `BIND_VPN_SERVICE` permission.
+
+Review of the project at the end of Phase 1: no code, manifest entry,
+dependency or planned feature falls into any of the four categories. The only
+conflict was the "optional local-VPN engine" idea in section 9, which has been
+removed.
 
 ### Out of scope for version 1
 
-VPN or DNS-based blocking, Device Owner mode, schedules, statistics, preset
-bundles, import/export, bulk add, emergency passes, tamper protection (blocking
-Settings screens, uninstall guard, clock-change resistance), URL-path or
-keyword rules, cloud sync, work-profile / multi-user support, iOS.
+VPN or DNS-based blocking (permanently excluded, see 2.1), Device Owner mode,
+schedules, statistics, preset bundles, import/export, bulk add, emergency
+passes, tamper protection (blocking Settings screens, uninstall guard, clock-
+change resistance), URL-path or keyword rules, cloud sync, work-profile /
+multi-user support, iOS.
 
 ---
 
@@ -194,7 +220,7 @@ the embedding app itself.
    - Accessibility service status and shortcut to system settings.
    - Notification permission status.
    - About: version, licence, open-source licences, privacy policy, source link.
-6. **Block page** — full screen: "Blocked by SpirosWebBlocker", the domain or
+6. **Block page** — full screen: "Blocked by WhatToIgnore", the domain or
    app name, the reason (listed site / listed app / unsupported browser), if
    applicable "Unblocks in 1 h 42 m", and one button: **Go to home screen**.
    No link into the app's own remove flow.
@@ -226,12 +252,14 @@ now paused"). If the permission is denied the app works identically, silently.
 
 Constraints from F-Droid and the privacy stance: **no Google Play Services, no
 Firebase, no analytics or crash-reporting SDKs, no `INTERNET` permission.**
+Constraint from the personal Play account (section 2.1): **no `VpnService` and
+no `BIND_VPN_SERVICE` permission.**
 Every dependency must be open source.
 
 ### 4.2 Package layout
 
 ```
-com.spiroganas.webblocker
+com.spiroganas.whattoignore
 ├── core/            pure Kotlin, no Android imports
 │   ├── DomainNormalizer.kt      input → normalised host or validation error
 │   ├── DomainMatcher.kt         host + rule set → matching rule or null
@@ -254,7 +282,7 @@ com.spiroganas.webblocker
 │   ├── ExpirySweeper.kt         applies due changes, posts notifications
 │   └── ExpiryScheduler.kt       schedules the next sweep
 ├── ui/                          onboarding, home, add, picker, settings, theme
-└── AppContainer.kt, WebBlockerApp.kt, MainActivity.kt
+└── AppContainer.kt, WhatToIgnoreApp.kt, MainActivity.kt
 ```
 
 ### 4.3 Data model
@@ -417,7 +445,7 @@ delayed loosening, countdowns, notifications, settings.
 
 | Week | Work |
 |---|---|
-| 1 | Rename project to SpirosWebBlocker. Gradle project, version catalog, app ID, Compose + Material 3 theme, navigation skeleton, `AppContainer`. CI: build, ktlint, detekt, Lint, unit tests. Room schema and DataStore wrapper with schema export and migration test scaffold. |
+| 1 | Rename project to WhatToIgnore. Gradle project, version catalog, app ID, Compose + Material 3 theme, navigation skeleton, `AppContainer`. CI: build, ktlint, detekt, Lint, unit tests. Room schema and DataStore wrapper with schema export and migration test scaffold. |
 | 2 | `core` package: `DomainNormalizer`, `DomainMatcher`, `UrlBarParser`, `DelayPolicy`, `Clock`. Repositories with the state machines from 4.4. Exhaustive unit tests with a fake clock (see section 6). |
 | 3 | Home screen with Websites and Apps tabs, Add-website dialog, app picker (`<queries>`, icons, search, exclusions from 3.3), remove confirmation, live countdown rows, cancel, empty states. ViewModel tests. |
 | 4 | Settings screen with the two delayed switches and their countdowns. `ExpirySweeper`, `ExpiryScheduler`, notification channel and permission flow. `RuleSnapshotProvider`. Debug-only "Would this be blocked?" screen that runs a typed URL through the real decision logic. Compose UI tests for the main flows. |
@@ -429,6 +457,26 @@ delayed loosening, countdowns, notifications, settings.
 - Both settings behave per the table in 3.1.
 - All state survives app kill and device reboot.
 - CI is green; `core` and `data` have at least 90% line coverage.
+
+<a id="phase-1-status"></a>
+**Phase 1 status (implemented)**
+
+- Everything in the week 1–4 table is in place, plus a pure `BlockDecider`
+  and the browser adapter table, which the debug "Would this be blocked?"
+  screen needs. `BrowserDetector` already lists installed browsers on the
+  Settings screen; Phase 2 still has to refresh it on package changes.
+- Debug builds use an `OffsetClock`; the debug screen moves it forward 2 hours
+  to demonstrate the exit criteria by hand. Release builds use the wall clock.
+- Notification permission is requested from Settings (onboarding is Phase 2).
+- Besides `POST_NOTIFICATIONS`, the merged manifest contains the normal
+  permissions that WorkManager declares for itself (`WAKE_LOCK`,
+  `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE`, `ACCESS_NETWORK_STATE`).
+  They are needed for jobs to survive reboots. CI fails the build if the
+  release APK ever requests `INTERNET`.
+- Toolchain at the end of Phase 1: Gradle 9.9.3, Android Gradle Plugin 9.5.3
+  (built-in Kotlin), Kotlin 2.5.0, KSP 2.3.15, `compileSdk` 37.2 (Compose 1.13 needs at least 37.1), `targetSdk` 37,
+  Compose BOM 2026.12.00, Room 2.8.5, detekt 1.23.8 (latest stable), ktlint
+  1.8.0. Coverage uses AGP's JaCoCo report and a `verifyCoverage` task.
 
 ### Phase 2 (month 2) — Blocking engine
 
@@ -462,7 +510,7 @@ delayed loosening, countdowns, notifications, settings.
 | Week | Work |
 |---|---|
 | 1 | Start Play closed test. Edge cases: Chrome Custom Tabs, picture-in-picture, rotation, tablets and foldables, desktop-site mode, address bar hidden on scroll, rapid tab switching. Restricted-settings and battery-optimisation guidance screens. Own-UI accessibility: TalkBack labels, 200% font scale, contrast, touch-target sizes. Dark theme polish, app icon, edge-to-edge. |
-| 2 | Play compliance: Accessibility API declaration and demo video, prominent-disclosure review, privacy policy (hosted from the repository), Data safety form ("no data collected or shared"), content rating, store listing text and screenshots. Release signing, R8 rules, versioning scheme, GitHub Actions release workflow that attaches a signed APK/AAB to a tag. |
+| 2 | Play compliance: Accessibility API declaration and demo video, prominent-disclosure review, privacy policy (hosted from the repository), Data safety form ("no data collected or shared"), content rating, store listing in the Productivity category with no health or medical claims (section 2.1), store listing text and screenshots. Release signing, R8 rules, versioning scheme, GitHub Actions release workflow that attaches a signed APK/AAB to a tag. |
 | 3 | F-Droid: `fastlane/metadata/android/en-US/` structure, dependency audit (no proprietary libraries), build recipe and merge request to `fdroiddata`, reproducible-build check. Documentation: README, CONTRIBUTING, translation guide, browser-adapter maintenance guide, release checklist. |
 | 4 | Fix closed-test feedback. Full regression over the matrix. Production submission to Play. Tag `v1.0.0`. Write the post-launch maintenance routine (monthly browser re-verification; triage of "browser X stopped blocking" reports). |
 
@@ -523,6 +571,7 @@ delayed loosening, countdowns, notifications, settings.
 | OEM battery management kills the service | Medium | Medium | Guidance screens, visible status banner |
 | Users expect it to be un-bypassable | Medium | Low | Honor-system limits stated in onboarding and the store listing |
 | Embedded WebViews are not covered | Certain | Low | Documented limitation; user can block the embedding app |
+| A feature or listing text pushes the app into an organization-only category (VPN, health, finance, government) | Low | High | Section 2.1 rules; CI check against `VpnService`; review listing text and new features against the policy before release |
 
 ---
 
@@ -531,11 +580,14 @@ delayed loosening, countdowns, notifications, settings.
 - Every decision in section 2 is implemented as specified in section 3.
 - Exit criteria of all three phases are met.
 - The app requests only `POST_NOTIFICATIONS` and the accessibility binding, and contains no network code.
+- Nothing in the app or its store listing requires an organization developer account (section 2.1).
 - All user-visible text lives in `strings.xml`.
 - The same source builds the Google Play and F-Droid releases.
 
 ## 9. Candidates for later versions
 
 Clock-change resistance (monotonic time), stronger tamper protection, schedules,
-preset bundles, import/export, statistics, an optional local-VPN engine for
-users without another VPN, URL-path rules, translations.
+preset bundles, import/export, statistics, URL-path rules, translations.
+
+Not a candidate, ever: a `VpnService`-based (local-VPN or DNS) blocking engine.
+It would require an organization developer account (section 2.1).

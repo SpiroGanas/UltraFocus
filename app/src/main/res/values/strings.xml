@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">WhatToIgnore</string>
+
+    <!-- Common -->
+    <string name="add">Add</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="remove">Remove</string>
+    <string name="open">Open</string>
+    <string name="allow">Allow</string>
+    <string name="none">None</string>
+    <string name="on">On</string>
+    <!-- Remaining time, e.g. "1 h 42 m". -->
+    <string name="duration_hours_minutes">%1$d h %2$d m</string>
+
+    <!-- Home -->
+    <string name="tab_websites">Websites</string>
+    <string name="tab_apps">Apps</string>
+    <string name="banner_active">Blocking active</string>
+    <string name="banner_paused">Blocking paused</string>
+    <string name="banner_pause_pending">Pause pending — %1$s</string>
+    <string name="status_blocked">Blocked</string>
+    <string name="status_unblocks_in">Unblocks in %1$s</string>
+    <string name="app_not_installed">Not installed</string>
+    <string name="websites_empty">No websites are blocked yet.\nTap + to add one.</string>
+    <string name="apps_empty">No apps are blocked yet.\nTap + to choose some.</string>
+    <string name="remove_entry">Remove %1$s</string>
+    <string name="remove_title">Remove %1$s?</string>
+    <string name="remove_message">This stays blocked for 2 more hours, then is removed. You can cancel any time before then.</string>
+    <string name="keep_blocked">Keep blocked</string>
+    <string name="message_site_added">%1$s is now blocked</string>
+    <string name="message_removal_cancelled">%1$s stays blocked</string>
+
+    <!-- Add website -->
+    <string name="add_website_title">Add website</string>
+    <string name="add_website_label">Website</string>
+    <string name="add_website_placeholder">example.com</string>
+    <string name="add_website_preview">Blocks %1$s and all its subdomains</string>
+    <string name="add_website_already_listed">%1$s is already blocked</string>
+    <string name="domain_error_empty">Enter a website</string>
+    <string name="domain_error_invalid_characters">Use only letters, digits, hyphens and dots</string>
+    <string name="domain_error_single_label">Enter a full name such as example.com</string>
+    <string name="domain_error_label_too_long">Each part of the name must be 63 characters or fewer</string>
+    <string name="domain_error_too_long">That name is too long</string>
+    <string name="domain_error_ip_address">IP addresses can\'t be blocked; enter a domain name</string>
+
+    <!-- App picker -->
+    <string name="add_apps">Add apps</string>
+    <string name="search_apps">Search apps</string>
+    <string name="no_apps_found">No apps found</string>
+    <plurals name="block_apps">
+        <item quantity="one">Block %1$d app</item>
+        <item quantity="other">Block %1$d apps</item>
+    </plurals>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="setting_blocking">Blocking enabled</string>
+    <string name="setting_blocking_off">Off — blocking is paused</string>
+    <string name="setting_unsupported_browsers">Block unsupported browsers</string>
+    <string name="setting_unsupported_browsers_off">Off — other browsers are allowed</string>
+    <string name="turns_off_in">Turns off in %1$s</string>
+    <string name="confirm_pause_title">Pause blocking?</string>
+    <string name="confirm_unsupported_off_title">Allow unsupported browsers?</string>
+    <string name="confirm_loosen_message">Nothing changes for 2 hours, then the switch turns off. You can cancel any time before then.</string>
+    <string name="start_countdown">Start 2-hour countdown</string>
+    <string name="keep_on">Keep on</string>
+    <string name="section_browsers">Browsers</string>
+    <string name="supported_browsers">Supported browsers</string>
+    <string name="unsupported_browsers_installed">Installed unsupported browsers</string>
+    <string name="section_notifications">Notifications</string>
+    <string name="notifications_unblock_notices">Unblock notices</string>
+    <string name="notifications_allowed">Allowed. You are told when something becomes unblocked.</string>
+    <string name="notifications_not_allowed">Not allowed. Everything works the same, silently.</string>
+    <string name="section_about">About</string>
+    <string name="about_version">Version</string>
+    <string name="about_licence">Licence</string>
+    <string name="about_licence_value">MIT. Free and open source, with no ads and no analytics.</string>
+    <string name="about_source">Source code</string>
+    <string name="about_source_url" translatable="false">https://github.com/SpiroGanas/WhatToIgnore</string>
+    <string name="section_debug">Debug</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_name">Unblock notices</string>
+    <string name="notification_channel_description">Tells you when a website, app or setting is no longer blocked.</string>
+    <string name="notification_site_unblocked">%1$s is no longer blocked</string>
+    <string name="notification_app_unblocked">%1$s is no longer blocked</string>
+    <string name="notification_blocking_paused">Blocking is now paused</string>
+    <string name="notification_unsupported_browsers_allowed">Unsupported browsers are no longer blocked</string>
+
+    <!-- Debug screen (debug builds only) -->
+    <string name="debug_title">Would this be blocked?</string>
+    <string name="debug_url_label">Address bar text</string>
+    <string name="debug_check">Check</string>
+    <string name="debug_blocked_site">Blocked: matches %1$s</string>
+    <string name="debug_blocked_app">Blocked app: %1$s</string>
+    <string name="debug_blocked_browser">Blocked: unsupported browser</string>
+    <string name="debug_not_blocked">Not blocked</string>
+    <string name="debug_not_blocked_paused">Not blocked: blocking is paused</string>
+    <string name="debug_not_a_web_address">Not a web address</string>
+    <string name="debug_clock_offset">Clock offset: %1$s</string>
+    <string name="debug_advance_clock">+2 hours</string>
+    <string name="debug_reset_clock">Reset clock</string>
+</resources>
