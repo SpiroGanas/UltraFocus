@@ -39,6 +39,7 @@ class HomeViewModelTest {
 
     private val clock = FakeClock()
     private val now = MutableStateFlow(clock.time)
+    private val serviceEnabled = MutableStateFlow(true)
     private lateinit var database: AppDatabase
     private lateinit var blockList: BlockListRepository
     private lateinit var settings: SettingsRepository
@@ -54,7 +55,7 @@ class HomeViewModelTest {
 
     private fun TestScope.viewModel(): HomeViewModel {
         settings = SettingsRepository(testSettingsStore(folder.root, backgroundScope), clock)
-        return HomeViewModel(blockList, settings, { it == "com.game" }, now)
+        return HomeViewModel(blockList, settings, { it == "com.game" }, now, serviceEnabled)
     }
 
     private fun tick(minutes: Int) {
@@ -192,6 +193,21 @@ class HomeViewModelTest {
             settings.requestLoosen(DelayedSetting.BLOCKING)
             val pending = vm.uiState.first { it.banner is StatusBanner.PausePending }.banner
             assertEquals(StatusBanner.PausePending(HoursMinutes(2, 0)), pending)
+            tick(DelayPolicy.LOOSEN_DELAY.inWholeMinutes.toInt())
+            assertEquals(StatusBanner.Paused, vm.uiState.first { it.banner == StatusBanner.Paused }.banner)
+        }
+
+    @Test
+    fun `banner warns when the accessibility service is off, unless blocking is paused`() =
+        runTest {
+            val vm = viewModel()
+            serviceEnabled.value = false
+            assertEquals(StatusBanner.ServiceOff, vm.uiState.first { it.banner == StatusBanner.ServiceOff }.banner)
+            settings.requestLoosen(DelayedSetting.BLOCKING)
+            assertEquals(StatusBanner.ServiceOff, vm.uiState.first { it.loaded }.banner)
+            serviceEnabled.value = true
+            vm.uiState.first { it.banner is StatusBanner.PausePending }
+            serviceEnabled.value = false
             tick(DelayPolicy.LOOSEN_DELAY.inWholeMinutes.toInt())
             assertEquals(StatusBanner.Paused, vm.uiState.first { it.banner == StatusBanner.Paused }.banner)
         }

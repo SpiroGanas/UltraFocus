@@ -20,6 +20,7 @@
     <string name="banner_active">Blocking active</string>
     <string name="banner_paused">Blocking paused</string>
     <string name="banner_pause_pending">Pause pending — %1$s</string>
+    <string name="banner_service_off">Accessibility service is off — tap to fix</string>
     <string name="status_blocked">Blocked</string>
     <string name="status_unblocks_in">Unblocks in %1$s</string>
     <string name="app_not_installed">Not installed</string>
@@ -80,6 +81,45 @@
     <string name="about_source">Source code</string>
     <string name="about_source_url" translatable="false">https://github.com/SpiroGanas/WhatToIgnore</string>
     <string name="section_debug">Debug</string>
+    <string name="section_accessibility">Blocking service</string>
+    <string name="accessibility_service">Accessibility service</string>
+    <string name="accessibility_service_on">On. Listed websites and apps are blocked.</string>
+    <string name="accessibility_service_off">Off. Nothing is blocked until you turn it on.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Welcome to WhatToIgnore</string>
+    <string name="onboarding_welcome_blocks">WhatToIgnore blocks the websites you list in supported browsers, and the apps you choose.</string>
+    <string name="onboarding_welcome_delay">Adding something is immediate. Removing something, pausing or loosening a setting only takes effect 2 hours later, and you can cancel any time before then.</string>
+    <string name="onboarding_welcome_honor">It works on the honor system: turning off its accessibility service or uninstalling it ends blocking at once.</string>
+    <string name="onboarding_welcome_webview">Pages shown inside other apps (not in a browser) can\'t be checked. Block those apps instead if you need to.</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_service_on">The accessibility service is on. Blocking is ready.</string>
+    <string name="onboarding_notifications_title">Unblock notices</string>
+    <string name="onboarding_notifications_text">WhatToIgnore can tell you when a website, app or setting becomes unblocked. Notifications are used for nothing else, and everything works the same without them.</string>
+    <string name="onboarding_allow_notifications">Allow notifications</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_finish">Finish</string>
+
+    <!-- Accessibility disclosure (Google Play prominent disclosure) -->
+    <string name="disclosure_title">Accessibility permission</string>
+    <string name="disclosure_intro">WhatToIgnore uses Android\'s Accessibility Service API to block the websites and apps on your lists.</string>
+    <string name="disclosure_what">What it reads: which app is on screen, and the address shown in a supported browser\'s address bar.</string>
+    <string name="disclosure_why">Why: only to decide whether to show the block page.</string>
+    <string name="disclosure_privacy">Everything is processed on this phone. Nothing it reads is stored, and nothing is ever sent anywhere: the app has no internet access.</string>
+    <string name="disclosure_restricted_help">Is the switch greyed out? Open Settings → Apps → WhatToIgnore, tap ⋮ and choose Allow restricted settings, then try again.</string>
+    <string name="disclosure_agree">Agree</string>
+    <string name="disclosure_not_now">Not now</string>
+
+    <!-- Accessibility service (shown in system settings) -->
+    <string name="accessibility_service_label">WhatToIgnore blocking</string>
+    <string name="accessibility_service_description">Blocks the websites and apps on your WhatToIgnore lists. It reads which app is on screen and the address shown in supported browsers, only on this phone; nothing is stored or sent anywhere.</string>
+
+    <!-- Block page -->
+    <string name="block_title">Blocked by WhatToIgnore</string>
+    <string name="block_reason_site">This website is on your block list.</string>
+    <string name="block_reason_app">This app is on your block list.</string>
+    <string name="block_reason_browser">This browser isn\'t supported, so WhatToIgnore can\'t see which websites it opens. Use one of these instead: %1$s.</string>
+    <string name="block_go_home">Go to home screen</string>
 
     <!-- Notifications -->
     <string name="notification_channel_name">Unblock notices</string>

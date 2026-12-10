@@ -26,6 +26,7 @@ class HomeScreenTest {
             onAddWebsite = { calls += "addWebsite" },
             onAddApps = { calls += "addApps" },
             onOpenSettings = { calls += "settings" },
+            onFixAccessibility = { calls += "fix" },
             onRemoveSite = { calls += "removeSite:$it" },
             onCancelSiteRemoval = { calls += "cancelSite:$it" },
             onRemoveApp = { calls += "removeApp:$it" },
@@ -109,5 +110,12 @@ class HomeScreenTest {
         compose.onNodeWithText("reddit.com is already blocked").assertExists()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(listOf("dismiss"), calls)
+    }
+
+    @Test
+    fun serviceOffBannerOpensTheFix() {
+        show(HomeUiState(loaded = true, banner = StatusBanner.ServiceOff))
+        compose.onNodeWithText("Accessibility service is off — tap to fix").performClick()
+        assertEquals(listOf("fix"), calls)
     }
 }

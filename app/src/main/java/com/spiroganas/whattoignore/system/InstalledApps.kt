@@ -66,5 +66,16 @@ class AndroidInstalledApps(
 
     companion object {
         const val SYSTEM_UI = "com.android.systemui"
+
+        /** The framework itself: system dialogs and the app chooser. */
+        const val ANDROID_SYSTEM = "android"
     }
+}
+
+/** Every installed home-screen app (launcher), not only the default one. */
+fun Context.homeScreenPackages(): Set<String> {
+    val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+    return packageManager
+        .queryIntentActivities(home, PackageManager.ResolveInfoFlags.of(0L))
+        .mapTo(HashSet()) { it.activityInfo.packageName }
 }

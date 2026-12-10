@@ -5,6 +5,7 @@ data class HomeActions(
     val onAddWebsite: () -> Unit = {},
     val onAddApps: () -> Unit = {},
     val onOpenSettings: () -> Unit = {},
+    val onFixAccessibility: () -> Unit = {},
     val onRemoveSite: (String) -> Unit = {},
     val onCancelSiteRemoval: (String) -> Unit = {},
     val onRemoveApp: (String) -> Unit = {},

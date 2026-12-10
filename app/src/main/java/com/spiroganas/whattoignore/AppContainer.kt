@@ -12,6 +12,7 @@ import com.spiroganas.whattoignore.data.RuleSnapshotProvider
 import com.spiroganas.whattoignore.data.SettingsRepository
 import com.spiroganas.whattoignore.data.SettingsStore
 import com.spiroganas.whattoignore.data.db.AppDatabase
+import com.spiroganas.whattoignore.system.AccessibilityServiceStatus
 import com.spiroganas.whattoignore.system.AndroidInstalledApps
 import com.spiroganas.whattoignore.system.AndroidUnblockNotifier
 import com.spiroganas.whattoignore.system.BrowserDetector
@@ -59,6 +60,7 @@ class AppContainer(
 
     val installedApps: InstalledApps = AndroidInstalledApps(appContext)
     val browserDetector = BrowserDetector(appContext)
+    val accessibilityStatus = AccessibilityServiceStatus(appContext)
 
     /** Called once at process start. */
     fun start() {
