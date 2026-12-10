@@ -11,7 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -38,13 +40,21 @@ import com.spiroganas.whattoignore.ui.home.HomeActions
 import com.spiroganas.whattoignore.ui.home.HomeMessage
 import com.spiroganas.whattoignore.ui.home.HomeScreen
 import com.spiroganas.whattoignore.ui.home.HomeViewModel
+import com.spiroganas.whattoignore.ui.onboarding.AccessibilityDisclosureScreen
+import com.spiroganas.whattoignore.ui.onboarding.OnboardingActions
+import com.spiroganas.whattoignore.ui.onboarding.OnboardingScreen
+import com.spiroganas.whattoignore.ui.onboarding.OnboardingStep
 import com.spiroganas.whattoignore.ui.picker.AppPickerScreen
 import com.spiroganas.whattoignore.ui.picker.AppPickerViewModel
 import com.spiroganas.whattoignore.ui.settings.SettingsActions
 import com.spiroganas.whattoignore.ui.settings.SettingsScreen
 import com.spiroganas.whattoignore.ui.settings.SettingsViewModel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private object Routes {
+    const val ONBOARDING = "onboarding"
+    const val ACCESSIBILITY = "accessibility"
     const val HOME = "home"
     const val PICKER = "picker"
     const val SETTINGS = "settings"
@@ -56,7 +66,18 @@ fun WhatToIgnoreNavHost(
     container: AppContainer,
     navController: NavHostController = rememberNavController(),
 ) {
-    NavHost(navController = navController, startDestination = Routes.HOME) {
+    // Onboarding is the start destination until it has been completed once.
+    val startDestination by produceState<String?>(null) {
+        val done =
+            container.settings.settings
+                .first()
+                .onboardingCompleted
+        value = if (done) Routes.HOME else Routes.ONBOARDING
+    }
+    val start = startDestination ?: return
+    NavHost(navController = navController, startDestination = start) {
+        composable(Routes.ONBOARDING) { OnboardingRoute(container, navController) }
+        composable(Routes.ACCESSIBILITY) { AccessibilityRoute(container, navController) }
         composable(Routes.HOME) { HomeRoute(container, navController) }
         composable(Routes.PICKER) { PickerRoute(container, navController) }
         composable(Routes.SETTINGS) { SettingsRoute(container, navController) }
@@ -64,6 +85,73 @@ fun WhatToIgnoreNavHost(
             composable(Routes.DEBUG) { DebugRoute(container, navController) }
         }
     }
+}
+
+@Composable
+private fun OnboardingRoute(
+    container: AppContainer,
+    navController: NavHostController,
+) {
+    val context = LocalContext.current
+    var step by rememberSaveable { mutableStateOf(OnboardingStep.HOW_IT_WORKS) }
+    var agreed by rememberSaveable { mutableStateOf(false) }
+    val serviceEnabled by container.accessibilityStatus.enabled
+        .collectAsStateWithLifecycle(container.accessibilityStatus.isEnabled())
+    var notificationsAllowed by remember { mutableStateOf(AndroidUnblockNotifier.hasPermission(context)) }
+    val finish = {
+        // Guards against a double tap navigating twice.
+        if (navController.currentDestination?.route == Routes.ONBOARDING) {
+            container.appScope.launch { container.settings.setOnboardingCompleted(true) }
+            navController.navigate(Routes.HOME) { popUpTo(Routes.ONBOARDING) { inclusive = true } }
+        }
+    }
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            notificationsAllowed = granted
+            finish()
+        }
+    OnboardingScreen(
+        step = step,
+        serviceEnabled = serviceEnabled,
+        notificationsAllowed = notificationsAllowed,
+        agreed = agreed,
+        actions =
+            OnboardingActions(
+                onContinue = { step = nextStep(step) },
+                onAgree = {
+                    agreed = true
+                    container.accessibilityStatus.openSystemSettings(context)
+                },
+                onNotNow = { step = OnboardingStep.NOTIFICATIONS },
+                onAllowNotifications = { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                onFinish = { finish() },
+            ),
+    )
+}
+
+private fun nextStep(step: OnboardingStep): OnboardingStep =
+    OnboardingStep.entries.getOrElse(step.ordinal + 1) { OnboardingStep.NOTIFICATIONS }
+
+/** The disclosure on its own, reached from the home banner or Settings once onboarding is done. */
+@Composable
+private fun AccessibilityRoute(
+    container: AppContainer,
+    navController: NavHostController,
+) {
+    val context = LocalContext.current
+    var agreed by rememberSaveable { mutableStateOf(false) }
+    val serviceEnabled by container.accessibilityStatus.enabled
+        .collectAsStateWithLifecycle(container.accessibilityStatus.isEnabled())
+    // Back to where the user came from as soon as the service is on.
+    LaunchedEffect(serviceEnabled) { if (serviceEnabled) navController.popBackStack() }
+    AccessibilityDisclosureScreen(
+        agreed = agreed,
+        onAgree = {
+            agreed = true
+            container.accessibilityStatus.openSystemSettings(context)
+        },
+        onNotNow = { navController.popBackStack() },
+    )
 }
 
 @Composable
@@ -81,6 +169,7 @@ private fun HomeRoute(
                             container.settings,
                             container.installedApps::isInstalled,
                             tickerFlow(container.clock),
+                            container.accessibilityStatus.enabled,
                         )
                     }
                 },
@@ -112,6 +201,7 @@ private fun HomeRoute(
                 onAddWebsite = viewModel::showAddDialog,
                 onAddApps = { navController.navigate(Routes.PICKER) },
                 onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                onFixAccessibility = { navController.navigate(Routes.ACCESSIBILITY) },
                 onRemoveSite = viewModel::requestSiteRemoval,
                 onCancelSiteRemoval = viewModel::cancelSiteRemoval,
                 onRemoveApp = viewModel::requestAppRemoval,
@@ -185,9 +275,12 @@ private fun SettingsRoute(
             notificationsAllowed = granted
             askedForPermission = true
         }
+    val accessibilityEnabled by container.accessibilityStatus.enabled
+        .collectAsStateWithLifecycle(container.accessibilityStatus.isEnabled())
     SettingsScreen(
         state = state,
         notificationsAllowed = notificationsAllowed,
+        accessibilityEnabled = accessibilityEnabled,
         versionName = BuildConfig.VERSION_NAME,
         actions =
             SettingsActions(
@@ -199,6 +292,13 @@ private fun SettingsRoute(
                         openNotificationSettings()
                     } else {
                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                },
+                onOpenAccessibility = {
+                    if (accessibilityEnabled) {
+                        container.accessibilityStatus.openSystemSettings(context)
+                    } else {
+                        navController.navigate(Routes.ACCESSIBILITY)
                     }
                 },
                 onOpenSource = {

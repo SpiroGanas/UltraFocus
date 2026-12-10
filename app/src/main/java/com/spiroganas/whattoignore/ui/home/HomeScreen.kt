@@ -89,7 +89,7 @@ fun HomeScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            StatusBannerCard(state.banner)
+            StatusBannerCard(state.banner, actions.onFixAccessibility)
             PrimaryTabRow(selectedTabIndex = selectedTab) {
                 Tab(
                     selected = selectedTab == TAB_WEBSITES,
@@ -159,7 +159,10 @@ fun HomeScreen(
 }
 
 @Composable
-private fun StatusBannerCard(banner: StatusBanner) {
+private fun StatusBannerCard(
+    banner: StatusBanner,
+    onFixAccessibility: () -> Unit,
+) {
     val text =
         when (banner) {
             StatusBanner.Active -> {
@@ -173,6 +176,10 @@ private fun StatusBannerCard(banner: StatusBanner) {
             is StatusBanner.PausePending -> {
                 stringResource(R.string.banner_pause_pending, formatHoursMinutes(banner.remaining))
             }
+
+            StatusBanner.ServiceOff -> {
+                stringResource(R.string.banner_service_off)
+            }
         }
     val colors =
         if (banner == StatusBanner.Active) {
@@ -180,8 +187,14 @@ private fun StatusBannerCard(banner: StatusBanner) {
         } else {
             CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
         }
-    Card(colors = colors, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    val modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+    val content: @Composable () -> Unit = {
         Text(text = text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(16.dp))
+    }
+    if (banner == StatusBanner.ServiceOff) {
+        Card(onClick = onFixAccessibility, colors = colors, modifier = modifier) { content() }
+    } else {
+        Card(colors = colors, modifier = modifier) { content() }
     }
 }
 

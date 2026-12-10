@@ -66,5 +66,8 @@ class AndroidInstalledApps(
 
     companion object {
         const val SYSTEM_UI = "com.android.systemui"
+
+        /** The framework itself: system dialogs and the app chooser. */
+        const val ANDROID_SYSTEM = "android"
     }
 }

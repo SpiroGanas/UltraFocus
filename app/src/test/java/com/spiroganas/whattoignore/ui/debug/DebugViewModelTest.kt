@@ -16,6 +16,8 @@ import com.spiroganas.whattoignore.testutil.inMemoryDatabase
 import com.spiroganas.whattoignore.testutil.testSettingsStore
 import com.spiroganas.whattoignore.work.ExpirySweeper
 import com.spiroganas.whattoignore.work.UnblockEvent
+import com.spiroganas.whattoignore.work.UnblockNotifier
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -37,7 +39,10 @@ class DebugViewModelTest {
     val folder = TemporaryFolder()
 
     private val clock = OffsetClock(FakeClock())
-    private val notices = mutableListOf<UnblockEvent>()
+
+    // The sweep runs in the background; a channel lets the test wait for its notice.
+    private val notices = Channel<UnblockEvent>(Channel.UNLIMITED)
+    private val notifier = UnblockNotifier { notices.trySend(it) }
     private lateinit var database: AppDatabase
 
     @Before
@@ -54,7 +59,7 @@ class DebugViewModelTest {
             val blockList = BlockListRepository(database, clock)
             val settings = SettingsRepository(testSettingsStore(folder.root, backgroundScope), clock)
             val snapshots = RuleSnapshotProvider(blockList, settings, backgroundScope)
-            val vm = DebugViewModel(snapshots, clock, clock, ExpirySweeper(blockList, settings, clock, notices::add))
+            val vm = DebugViewModel(snapshots, clock, clock, ExpirySweeper(blockList, settings, clock, notifier))
 
             blockList.addSite("reddit.com")
             blockList.requestSiteRemoval("reddit.com")
@@ -69,7 +74,7 @@ class DebugViewModelTest {
             assertEquals(DelayPolicy.LOOSEN_DELAY.inWholeMilliseconds, vm.uiState.value.clockOffsetMillis)
             assertNull(vm.uiState.value.decision)
             snapshots.snapshot.first { it.sites.isEmpty() }
-            assertEquals(listOf(UnblockEvent.SiteUnblocked("reddit.com")), notices)
+            assertEquals(UnblockEvent.SiteUnblocked("reddit.com"), notices.receive())
 
             vm.check()
             assertEquals(
@@ -87,9 +92,9 @@ class DebugViewModelTest {
             val blockList = BlockListRepository(database, clock)
             val settings = SettingsRepository(testSettingsStore(folder.root, backgroundScope), clock)
             val snapshots = RuleSnapshotProvider(blockList, settings, backgroundScope)
-            val vm = DebugViewModel(snapshots, clock, null, ExpirySweeper(blockList, settings, clock, notices::add))
+            val vm = DebugViewModel(snapshots, clock, null, ExpirySweeper(blockList, settings, clock, notifier))
             vm.advanceClock()
             assertEquals(0L, vm.uiState.value.clockOffsetMillis)
-            assertTrue(notices.isEmpty())
+            assertTrue(notices.tryReceive().isFailure)
         }
 }

@@ -3,6 +3,7 @@ package com.spiroganas.whattoignore.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.spiroganas.whattoignore.core.DelayPolicy
+import com.spiroganas.whattoignore.core.DelayedToggle
 import com.spiroganas.whattoignore.core.DomainError
 import com.spiroganas.whattoignore.core.HoursMinutes
 import com.spiroganas.whattoignore.core.ListRule
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -38,6 +40,9 @@ sealed interface StatusBanner {
     data object Active : StatusBanner
 
     data object Paused : StatusBanner
+
+    /** Blocking is on but the accessibility service is off, so nothing is actually blocked. */
+    data object ServiceOff : StatusBanner
 
     data class PausePending(
         val remaining: HoursMinutes,
@@ -83,6 +88,7 @@ class HomeViewModel(
     settings: SettingsRepository,
     isInstalled: (String) -> Boolean,
     now: Flow<Long>,
+    serviceEnabled: Flow<Boolean> = flowOf(true),
 ) : ViewModel() {
     private val addDialog = MutableStateFlow(AddDialogState())
     private val messageChannel = Channel<HomeMessage>(Channel.BUFFERED)
@@ -91,30 +97,19 @@ class HomeViewModel(
     private val appsWithInstallState =
         blockList.apps.map { apps -> apps.map { it.toRule() to isInstalled(it.packageName) } }
 
+    private val settingsWithService = combine(settings.settings, serviceEnabled) { stored, on -> stored to on }
+
     val uiState: StateFlow<HomeUiState> =
-        combine(blockList.sites, appsWithInstallState, settings.settings, now, addDialog) {
+        combine(blockList.sites, appsWithInstallState, settingsWithService, now, addDialog) {
             sites,
             apps,
-            stored,
+            (stored, serviceOn),
             time,
             dialog,
             ->
             HomeUiState(
                 loaded = true,
-                banner =
-                    when {
-                        stored.blocking.isPendingOffAt(time) -> {
-                            StatusBanner.PausePending(remaining(time, stored.blocking.offEffectiveAt))
-                        }
-
-                        stored.blocking.isOnAt(time) -> {
-                            StatusBanner.Active
-                        }
-
-                        else -> {
-                            StatusBanner.Paused
-                        }
-                    },
+                banner = banner(stored.blocking, serviceOn, time),
                 sites =
                     sites
                         .map { it.toRule() }
@@ -187,6 +182,18 @@ class HomeViewModel(
             if (blockList.cancelAppRemoval(packageName)) messageChannel.send(HomeMessage.RemovalCancelled(label))
         }
     }
+
+    private fun banner(
+        blocking: DelayedToggle,
+        serviceOn: Boolean,
+        now: Long,
+    ): StatusBanner =
+        when {
+            !blocking.isOnAt(now) -> StatusBanner.Paused
+            !serviceOn -> StatusBanner.ServiceOff
+            blocking.isPendingOffAt(now) -> StatusBanner.PausePending(remaining(now, blocking.offEffectiveAt))
+            else -> StatusBanner.Active
+        }
 
     private fun pendingTime(
         rule: ListRule,

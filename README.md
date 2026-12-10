@@ -27,10 +27,20 @@ feature that might touch these areas.
 
 ## Status
 
-**Phase 1 of 3 is done:** the lists, the 2-hour delay engine, countdowns,
-notifications and settings all work. Real blocking (the accessibility
-service) arrives in Phase 2. See [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
-for the requirements, technical design and delivery plan.
+**Phases 1 and 2 of 3 are done:** the lists, the 2-hour delay engine,
+countdowns, notifications and settings work, and the accessibility service
+blocks listed websites in supported browsers, listed apps and unsupported
+browsers. Phase 3 (hardening, store compliance and release) is next. See
+[docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md) for the requirements, technical
+design and delivery plan, and its Phase 2 status for what still needs checking
+on real devices.
+
+## Trying the blocking on a device
+
+Install a debug build, finish onboarding and turn on **WhatToIgnore blocking**
+in the system accessibility settings. On Android 13 and newer a sideloaded APK
+may show that switch greyed out: open App info for WhatToIgnore, tap ⋮ and
+choose **Allow restricted settings**. Then add a website or an app and open it.
 
 ## Building
 
@@ -58,8 +68,11 @@ These are what CI runs on every push and pull request:
 ./gradlew lintDebug assembleRelease
 ```
 
-Instrumented tests (Room migrations, DAOs, the main UI flow) need a device or
-emulator running Android 13 or newer:
+Instrumented tests (Room migrations, DAOs, onboarding and the main UI flow,
+and end-to-end blocking of an app and of sites in Chrome, plus Firefox when it
+is installed) need a device or emulator running Android 13 or newer. The
+blocking tests turn the accessibility service on through `adb shell settings`
+and off again afterwards:
 
 ```bash
 ./gradlew connectedDebugAndroidTest
@@ -81,8 +94,8 @@ watch a removal take effect and its notification arrive.
 |---|---|
 | `app/src/main/java/.../core` | Pure Kotlin: domain normalising and matching, address-bar parsing, the 2-hour delay rules |
 | `app/src/main/java/.../data` | Room database, DataStore settings, repositories, rule snapshot |
-| `app/src/main/java/.../engine` | Blocking decisions and the supported-browser table |
+| `app/src/main/java/.../engine` | The accessibility service, blocking engine, address-bar reading, block page and supported-browser table |
 | `app/src/main/java/.../work` | Expiry sweeper and its WorkManager scheduling |
-| `app/src/main/java/.../system` | Android services: notifications, installed apps, browser detection |
+| `app/src/main/java/.../system` | Android services: notifications, installed apps, browser detection, accessibility-service status |
 | `app/src/main/java/.../ui` | Jetpack Compose screens and ViewModels |
 | `app/schemas` | Exported Room schemas (commit every new version) |

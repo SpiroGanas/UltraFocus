@@ -6,7 +6,7 @@ unblocking an app, pausing, loosening a setting — only takes effect **2 hours
 after it is requested**.
 
 - **Effort:** 3 phases, each about 1 month for one experienced Android programmer.
-- **Status:** Phase 1 implemented (see [Phase 1 status](#phase-1-status)); Phases 2 and 3 not started.
+- **Status:** Phases 1 and 2 implemented (see [Phase 1 status](#phase-1-status) and [Phase 2 status](#phase-2-status)); Phase 3 not started.
 
 ---
 
@@ -496,6 +496,53 @@ delayed loosening, countdowns, notifications, settings.
 - Blocked apps cannot be used; unsupported browsers are blocked when the setting is on.
 - Pending removal, pause and the unsupported-browser setting each stop blocking at the 2-hour mark without restarting anything.
 - Blocking resumes after reboot with no user action.
+
+<a id="phase-2-status"></a>
+**Phase 2 status (implemented)**
+
+- `BlockerAccessibilityService` with the configuration from 4.5, the
+  `BlockActivity` block page, onboarding (how it works, the accessibility
+  disclosure with Agree / Not now, the optional notification permission), the
+  "Accessibility service is off — tap to fix" home banner and the service
+  status row in Settings. After the user agrees but the service is still off,
+  the disclosure shows the "Allow restricted settings" steps from 4.6.
+- `BlockingEngine` is pure Kotlin and unit tested: it checks every visible
+  application window (split-screen and multi-window), never blocks while the
+  address bar is focused, falls back to `UrlBarLocator`'s bounded heuristic
+  (editable fields or views whose ID mentions "url", web content skipped) when
+  an adapter's view ID is missing, and logs the miss in debug builds. Checks are
+  throttled to one per 200 ms while content changes (window changes are checked
+  at once), and a package that was just blocked is not blocked again for 1
+  second; a suppressed block is re-checked when that second ends.
+- Ignored packages: this app, the system UI, the framework (`android`), the
+  default launcher and the default dialer. Only the default launcher is
+  ignored, because the Settings app also declares a (fallback) home activity.
+  Browsers and the default launcher are re-detected on package
+  added/removed/changed/replaced broadcasts.
+- **Redirect, then cover — decision.** Sites use `GLOBAL_ACTION_BACK`, then the
+  block page 150 ms later. Apps and unsupported browsers are covered by the
+  block page directly, whose only way out is the home screen. There is no
+  `GLOBAL_ACTION_HOME` first: the system handles it asynchronously, so the home
+  screen could arrive after the block page and hide it (and `noHistory` would
+  then finish the page). The `ACTION_VIEW about:blank`
+  approach was not adopted: Chromium-based browsers treat internal schemes such
+  as `about:` from other apps' intents as untrusted, so it could not be relied
+  on across browsers. If going back lands on another page of a blocked site,
+  the next check blocks again after the 1-second suppression. The block page is
+  an Activity in its own task, kept out of recents; Back on it goes home.
+- Automated end-to-end tests (UI Automator, CI emulator): a listed app is
+  blocked, stays blocked while its removal is pending and is allowed at the
+  2-hour mark without restarting anything (debug clock); in Chrome an unlisted
+  site is not blocked, typing a listed site is not blocked until Enter, the
+  listed site is then blocked, and Chrome is usable again afterwards. The same
+  browser scenario runs for Firefox when it is installed.
+- **Still to do on real devices** (cannot be done in CI; carry into Phase 3
+  week 1): the manual device/browser matrix in section 6, including private
+  tabs and Custom Tabs; verifying every adapter's view ID other than Chrome's
+  against current releases; the flicker check of back-then-cover; profiling
+  against the 5 ms median target; and the reboot check (Android re-binds an
+  enabled accessibility service, so no code is needed, but it must be
+  observed).
 
 ### Phase 3 (month 3) — Hardening, store compliance and release
 

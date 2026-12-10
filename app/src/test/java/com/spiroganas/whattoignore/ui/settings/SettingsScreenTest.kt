@@ -2,6 +2,7 @@ package com.spiroganas.whattoignore.ui.settings
 
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -25,14 +26,16 @@ class SettingsScreenTest {
             onSetEnabled = { setting, enabled -> calls += "$setting=$enabled" },
             onCancelPending = { calls += "cancel:$it" },
             onRequestNotifications = { calls += "notifications" },
+            onOpenAccessibility = { calls += "accessibility" },
             onOpenDebug = { calls += "debug" },
         )
 
     private fun show(
         state: SettingsUiState,
         notificationsAllowed: Boolean = false,
+        accessibilityEnabled: Boolean = true,
     ) = compose.setContent {
-        WhatToIgnoreTheme { SettingsScreen(state, notificationsAllowed, "0.1.0", actions) }
+        WhatToIgnoreTheme { SettingsScreen(state, notificationsAllowed, accessibilityEnabled, "0.1.0", actions) }
     }
 
     @Test
@@ -76,6 +79,20 @@ class SettingsScreenTest {
         compose.onNodeWithText("0.1.0").performScrollTo().assertExists()
         compose.onNodeWithText("Would this be blocked?").performScrollTo().assertExists()
         assertEquals(listOf("notifications"), calls)
+    }
+
+    @Test
+    fun accessibilityServiceStatusAndShortcut() {
+        show(SettingsUiState(), accessibilityEnabled = false)
+        compose.onNodeWithText("Off. Nothing is blocked until you turn it on.").performScrollTo().assertExists()
+        compose.onAllNodesWithText("Open")[0].performScrollTo().performClick()
+        assertEquals(listOf("accessibility"), calls)
+    }
+
+    @Test
+    fun accessibilityServiceOn() {
+        show(SettingsUiState(), accessibilityEnabled = true)
+        compose.onNodeWithText("On. Listed websites and apps are blocked.").performScrollTo().assertExists()
     }
 
     @Test

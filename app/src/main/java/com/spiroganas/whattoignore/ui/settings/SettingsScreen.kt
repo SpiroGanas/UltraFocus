@@ -38,6 +38,7 @@ import com.spiroganas.whattoignore.ui.common.formatHoursMinutes
 fun SettingsScreen(
     state: SettingsUiState,
     notificationsAllowed: Boolean,
+    accessibilityEnabled: Boolean,
     versionName: String,
     actions: SettingsActions,
 ) {
@@ -70,6 +71,23 @@ fun SettingsScreen(
                 onTurnOn = { actions.onSetEnabled(DelayedSetting.BLOCK_UNSUPPORTED_BROWSERS, true) },
                 onRequestOff = { confirmOff = DelayedSetting.BLOCK_UNSUPPORTED_BROWSERS },
                 onCancel = { actions.onCancelPending(DelayedSetting.BLOCK_UNSUPPORTED_BROWSERS) },
+            )
+            HorizontalDivider()
+            SectionHeader(stringResource(R.string.section_accessibility))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.accessibility_service)) },
+                supportingContent = {
+                    val status =
+                        if (accessibilityEnabled) {
+                            R.string.accessibility_service_on
+                        } else {
+                            R.string.accessibility_service_off
+                        }
+                    Text(stringResource(status))
+                },
+                trailingContent = {
+                    TextButton(onClick = actions.onOpenAccessibility) { Text(stringResource(R.string.open)) }
+                },
             )
             HorizontalDivider()
             SectionHeader(stringResource(R.string.section_browsers))
