@@ -446,7 +446,7 @@ delayed loosening, countdowns, notifications, settings.
   They are needed for jobs to survive reboots. CI fails the build if the
   release APK ever requests `INTERNET`.
 - Toolchain at the end of Phase 1: Gradle 9.9.3, Android Gradle Plugin 9.5.3
-  (built-in Kotlin), Kotlin 2.5.0, KSP 2.3.15, `compileSdk`/`targetSdk` 37,
+  (built-in Kotlin), Kotlin 2.5.0, KSP 2.3.15, `compileSdk` 37.2 (Compose 1.13 needs at least 37.1), `targetSdk` 37,
   Compose BOM 2026.12.00, Room 2.8.5, detekt 1.23.8 (latest stable), ktlint
   1.8.0. Coverage uses AGP's JaCoCo report and a `verifyCoverage` task.
 

@@ -13,7 +13,12 @@ plugins {
 
 android {
     namespace = "com.spiroganas.whattoignore"
-    compileSdk = 37
+    compileSdk {
+        version =
+            release(37) {
+                minorApiLevel = 2
+            }
+    }
 
     defaultConfig {
         applicationId = "com.spiroganas.whattoignore"

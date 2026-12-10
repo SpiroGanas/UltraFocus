@@ -18,7 +18,7 @@ for the requirements, technical design and delivery plan.
 
 ## Building
 
-Requirements: JDK 17 or newer (CI uses 21) and the Android SDK with API 37.
+Requirements: JDK 17 or newer (CI uses 21) and the Android SDK with API 37.2.
 
 ```bash
 ./gradlew assembleDebug
