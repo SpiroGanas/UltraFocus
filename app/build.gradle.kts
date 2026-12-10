@@ -193,6 +193,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(platform(libs.kotlinx.serialization.bom))
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
