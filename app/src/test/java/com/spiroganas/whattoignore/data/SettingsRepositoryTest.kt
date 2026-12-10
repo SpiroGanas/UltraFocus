@@ -94,7 +94,7 @@ class SettingsRepositoryTest {
             val repository = repository()
             repository.requestLoosen(DelayedSetting.BLOCKING)
             repository.sweep(clock.time + delay)
-            clock.advanceBy(3 * DelayPolicy.LOOSEN_DELAY)
+            clock.advanceBy(DelayPolicy.LOOSEN_DELAY * 3)
             repository.requestLoosen(DelayedSetting.BLOCKING)
             assertEquals(DelayedToggle.OFF, repository.settings.first().blocking)
         }
