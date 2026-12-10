@@ -105,7 +105,7 @@ class HomeScreenTest {
     @Test
     fun addDialogShowsDuplicateError() {
         val error = AddWebsiteError.AlreadyListed("reddit.com")
-        show(state.copy(addDialog = AddDialogState(visible = true, error = error)))
+        show(HomeUiState(loaded = true, addDialog = AddDialogState(visible = true, error = error)))
         compose.onNodeWithText("reddit.com is already blocked").assertExists()
         compose.onNodeWithText("Cancel").performClick()
         assertEquals(listOf("dismiss"), calls)

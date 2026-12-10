@@ -4,6 +4,9 @@ import com.spiroganas.whattoignore.core.DelayPolicy
 import com.spiroganas.whattoignore.core.DelayedToggle
 import com.spiroganas.whattoignore.testutil.FakeClock
 import com.spiroganas.whattoignore.testutil.testSettingsStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -102,7 +105,11 @@ class SettingsRepositoryTest {
     @Test
     fun `settings survive a new store on the same file`() =
         runTest {
-            repository().requestLoosen(DelayedSetting.BLOCKING)
+            // DataStore allows one active store per file, so close the first one before reopening.
+            val firstJob = Job()
+            val firstScope = CoroutineScope(backgroundScope.coroutineContext + firstJob)
+            SettingsRepository(testSettingsStore(folder.root, firstScope), clock).requestLoosen(DelayedSetting.BLOCKING)
+            firstJob.cancelAndJoin()
             val reread = testSettingsStore(folder.root, backgroundScope).settings.first()
             assertTrue(reread.blocking.isPendingOffAt(clock.time))
         }
