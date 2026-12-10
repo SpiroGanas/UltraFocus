@@ -9,6 +9,22 @@ effect 2 hours after it is requested.
 Free and open source (MIT), with no ads, no analytics and no `INTERNET`
 permission.
 
+## Google Play account constraints
+
+The app is published from a **personal** Google Play developer account, so it
+must never need an
+[organization account](https://support.google.com/googleplay/android-developer/answer/13634885):
+
+- **No `VpnService`** and no `BIND_VPN_SERVICE` permission, not even as an
+  option. Blocking works through the Accessibility Service only. CI fails the
+  build if the APK declares a VPN service.
+- **Not a health app:** list it under Productivity and make no medical or
+  mental-health claims.
+- No financial features and nothing built for a government.
+
+See section 2.1 of the [project plan](docs/PROJECT_PLAN.md) before adding a
+feature that might touch these areas.
+
 ## Status
 
 **Phase 1 of 3 is done:** the lists, the 2-hour delay engine, countdowns,

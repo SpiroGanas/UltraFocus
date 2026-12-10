@@ -58,13 +58,39 @@ requirements; sections 3–8 expand them into a buildable specification.
 | 17 | Statistics | None recorded |
 | 18 | Pricing | Free, open source, no ads, no analytics, no in-app purchases |
 | 19 | Languages | English at launch; all strings externalised for later translation |
+| 20 | Google Play account | **Personal** developer account; nothing may require an organization account (see 2.1) |
+
+### 2.1 Personal developer account: hard constraints
+
+The app is published from a **personal** Google Play developer account.
+Google requires an [organization account](https://support.google.com/googleplay/android-developer/answer/13634885)
+for apps that provide any of the following, so this project must never do any
+of them, in version 1 or later:
+
+| Organization-only category | What it means for this project |
+|---|---|
+| Apps approved to use the `VpnService` class | **Never use `VpnService`** or declare `android.permission.BIND_VPN_SERVICE`. No local-VPN, DNS-over-VPN or packet-filtering engine, even as an option. Blocking uses the Accessibility Service only (decisions 4 and 5). |
+| Health apps (medical apps, human-subjects research) | List the app in the **Productivity** category, not Health & Fitness or Medical. The store listing, onboarding and in-app text must not claim to diagnose, treat or manage any medical or mental-health condition (for example ADHD or addiction). No health data is collected. |
+| Financial products and services | None: no payments, banking, trading or crypto features (decision 18: no in-app purchases). |
+| Government apps | None: the app is not built by or for a government agency. |
+
+Before any feature that could touch one of these categories is added, check
+the current Google policy again; if it would need an organization account, it
+is out of scope. CI enforces the `VpnService` rule: the build fails if the
+release APK declares a VPN service or the `BIND_VPN_SERVICE` permission.
+
+Review of the project at the end of Phase 1: no code, manifest entry,
+dependency or planned feature falls into any of the four categories. The only
+conflict was the "optional local-VPN engine" idea in section 9, which has been
+removed.
 
 ### Out of scope for version 1
 
-VPN or DNS-based blocking, Device Owner mode, schedules, statistics, preset
-bundles, import/export, bulk add, emergency passes, tamper protection (blocking
-Settings screens, uninstall guard, clock-change resistance), URL-path or
-keyword rules, cloud sync, work-profile / multi-user support, iOS.
+VPN or DNS-based blocking (permanently excluded, see 2.1), Device Owner mode,
+schedules, statistics, preset bundles, import/export, bulk add, emergency
+passes, tamper protection (blocking Settings screens, uninstall guard, clock-
+change resistance), URL-path or keyword rules, cloud sync, work-profile /
+multi-user support, iOS.
 
 ---
 
@@ -226,6 +252,8 @@ now paused"). If the permission is denied the app works identically, silently.
 
 Constraints from F-Droid and the privacy stance: **no Google Play Services, no
 Firebase, no analytics or crash-reporting SDKs, no `INTERNET` permission.**
+Constraint from the personal Play account (section 2.1): **no `VpnService` and
+no `BIND_VPN_SERVICE` permission.**
 Every dependency must be open source.
 
 ### 4.2 Package layout
@@ -482,7 +510,7 @@ delayed loosening, countdowns, notifications, settings.
 | Week | Work |
 |---|---|
 | 1 | Start Play closed test. Edge cases: Chrome Custom Tabs, picture-in-picture, rotation, tablets and foldables, desktop-site mode, address bar hidden on scroll, rapid tab switching. Restricted-settings and battery-optimisation guidance screens. Own-UI accessibility: TalkBack labels, 200% font scale, contrast, touch-target sizes. Dark theme polish, app icon, edge-to-edge. |
-| 2 | Play compliance: Accessibility API declaration and demo video, prominent-disclosure review, privacy policy (hosted from the repository), Data safety form ("no data collected or shared"), content rating, store listing text and screenshots. Release signing, R8 rules, versioning scheme, GitHub Actions release workflow that attaches a signed APK/AAB to a tag. |
+| 2 | Play compliance: Accessibility API declaration and demo video, prominent-disclosure review, privacy policy (hosted from the repository), Data safety form ("no data collected or shared"), content rating, store listing in the Productivity category with no health or medical claims (section 2.1), store listing text and screenshots. Release signing, R8 rules, versioning scheme, GitHub Actions release workflow that attaches a signed APK/AAB to a tag. |
 | 3 | F-Droid: `fastlane/metadata/android/en-US/` structure, dependency audit (no proprietary libraries), build recipe and merge request to `fdroiddata`, reproducible-build check. Documentation: README, CONTRIBUTING, translation guide, browser-adapter maintenance guide, release checklist. |
 | 4 | Fix closed-test feedback. Full regression over the matrix. Production submission to Play. Tag `v1.0.0`. Write the post-launch maintenance routine (monthly browser re-verification; triage of "browser X stopped blocking" reports). |
 
@@ -543,6 +571,7 @@ delayed loosening, countdowns, notifications, settings.
 | OEM battery management kills the service | Medium | Medium | Guidance screens, visible status banner |
 | Users expect it to be un-bypassable | Medium | Low | Honor-system limits stated in onboarding and the store listing |
 | Embedded WebViews are not covered | Certain | Low | Documented limitation; user can block the embedding app |
+| A feature or listing text pushes the app into an organization-only category (VPN, health, finance, government) | Low | High | Section 2.1 rules; CI check against `VpnService`; review listing text and new features against the policy before release |
 
 ---
 
@@ -551,11 +580,14 @@ delayed loosening, countdowns, notifications, settings.
 - Every decision in section 2 is implemented as specified in section 3.
 - Exit criteria of all three phases are met.
 - The app requests only `POST_NOTIFICATIONS` and the accessibility binding, and contains no network code.
+- Nothing in the app or its store listing requires an organization developer account (section 2.1).
 - All user-visible text lives in `strings.xml`.
 - The same source builds the Google Play and F-Droid releases.
 
 ## 9. Candidates for later versions
 
 Clock-change resistance (monotonic time), stronger tamper protection, schedules,
-preset bundles, import/export, statistics, an optional local-VPN engine for
-users without another VPN, URL-path rules, translations.
+preset bundles, import/export, statistics, URL-path rules, translations.
+
+Not a candidate, ever: a `VpnService`-based (local-VPN or DNS) blocking engine.
+It would require an organization developer account (section 2.1).

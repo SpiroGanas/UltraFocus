@@ -3,6 +3,8 @@ import org.w3c.dom.Element
 import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
+    // Applied first so the JaCoCo extension exists on test tasks before they are configured below.
+    jacoco
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
@@ -105,7 +107,8 @@ tasks.withType<Test>().configureEach {
         events("failed")
         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
-    extensions.findByType(JacocoTaskExtension::class.java)?.apply {
+    // Robolectric loads classes without a code-source location; count them too.
+    extensions.configure(JacocoTaskExtension::class.java) {
         isIncludeNoLocationClasses = true
         excludes = listOf("jdk.internal.*")
     }

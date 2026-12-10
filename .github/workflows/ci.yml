@@ -50,6 +50,15 @@ jobs:
             exit 1
           fi
 
+      - name: Check the app declares no VPN service (personal Play account)
+        run: |
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
+          "$AAPT2" dump xmltree --file AndroidManifest.xml app/build/outputs/apk/release/app-release-unsigned.apk > manifest.txt
+          if grep -qE "android.net.VpnService|BIND_VPN_SERVICE" manifest.txt; then
+            echo "::error::The app must not use VpnService: that needs an organization Play account."
+            exit 1
+          fi
+
       - name: Print the exported Room schema
         if: always()
         run: find app/schemas -name '*.json' -print -exec cat {} \; || true
